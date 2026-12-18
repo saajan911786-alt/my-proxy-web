@@ -1,5 +1,5 @@
 const express=require('express'),puppeteer=require('puppeteer'),path=require('path'),fs=require('fs'),app=express(),PORT=3005;
-const RENDER_CHROME='/opt/render/.cache/puppeteer/chrome/linux-160.0.8195.19/chrome-linux64/chrome';
+const findChrome=()=>{const roots=[path.join(__dirname,'.cache','puppeteer','chrome'),'/opt/render/.cache/puppeteer/chrome','/opt/render/project/.render/puppeteer/chrome'];const walk=(dir)=>{if(!fs.existsSync(dir))return null;for(const e of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,e.name);if(e.isDirectory()){const hit=walk(full);if(hit)return hit;}else if(e.name==='chrome'||e.name==='headless-shell')return full;}return null;};for(const r of roots){const hit=walk(r);if(hit)return hit;}return null;};const RENDER_CHROME=findChrome();
 app.use(express.static(path.join(__dirname,'public')));
 const safeEval=(page,fn,...args)=>page.evaluate(fn,...args).catch(()=>null);
 app.use((req,res,next)=>{res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');res.setHeader('Access-Control-Allow-Headers','Content-Type');if(req.method==='OPTIONS')return res.sendStatus(204);next();});
